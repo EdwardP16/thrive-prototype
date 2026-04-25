@@ -1,0 +1,1323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Thrive — Interactive Prototype</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Serif+Display&display=swap');
+
+  :root {
+    --blue: #003D6B;
+    --red: #BE1D2C;
+    --grey: #58595B;
+    --accent: #0071BE;
+    --green: #27AE60;
+    --amber: #E67E22;
+    --light: #E8F0F7;
+    --bg: #F4F6F9;
+    --border: #E0E4EA;
+    --muted: #8A8F98;
+    --text: #1A1A2E;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: #0A0E1A;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 100vh;
+    padding: 24px 16px;
+    color: var(--text);
+  }
+
+  .proto-header {
+    text-align: center;
+    margin-bottom: 24px;
+  }
+  .proto-header h1 {
+    font-family: 'DM Serif Display', serif;
+    color: white;
+    font-size: 26px;
+    letter-spacing: -0.5px;
+  }
+  .proto-header h1 span { color: var(--red); }
+  .proto-header p {
+    color: #5A6A80;
+    font-size: 12px;
+    margin-top: 4px;
+  }
+
+  /* PHONE */
+  .phone {
+    width: 360px;
+    height: 720px;
+    background: var(--bg);
+    border-radius: 40px;
+    border: 4px solid #1E2D4A;
+    overflow: hidden;
+    position: relative;
+    box-shadow: 0 30px 80px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.04);
+  }
+  .phone::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 50%; transform: translateX(-50%);
+    width: 120px; height: 28px;
+    background: #1E2D4A;
+    border-radius: 0 0 18px 18px;
+    z-index: 100;
+  }
+
+  /* SCREENS */
+  .screen {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    display: none;
+    flex-direction: column;
+    background: var(--bg);
+    transition: opacity 0.25s ease;
+    opacity: 0;
+  }
+  .screen.active {
+    display: flex;
+    opacity: 1;
+  }
+  .screen.slide-in {
+    animation: slideIn 0.28s ease forwards;
+  }
+  .screen.slide-out {
+    animation: slideOut 0.28s ease forwards;
+  }
+  @keyframes slideIn {
+    from { transform: translateX(100%); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+  }
+  @keyframes slideOut {
+    from { transform: translateX(0); opacity: 1; }
+    to { transform: translateX(-100%); opacity: 0; }
+  }
+
+  /* STATUS BAR */
+  .status {
+    height: 32px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    padding: 0 20px 4px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--blue);
+    flex-shrink: 0;
+    background: transparent;
+    z-index: 5;
+  }
+  .status.white { color: white; }
+
+  /* NAV HEADER */
+  .nav-head {
+    background: var(--blue);
+    padding: 10px 16px 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+  .nav-logo {
+    font-family: 'DM Serif Display', serif;
+    font-size: 22px;
+    color: white;
+  }
+  .nav-logo em { color: var(--red); font-style: normal; }
+  .nav-bell {
+    margin-left: auto;
+    width: 32px; height: 32px;
+    background: rgba(255,255,255,0.15);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px;
+    cursor: pointer;
+    border: none;
+  }
+  .back-btn {
+    background: none;
+    border: none;
+    color: rgba(255,255,255,0.8);
+    font-size: 20px;
+    cursor: pointer;
+    padding: 2px 6px;
+    display: flex; align-items: center;
+  }
+  .nav-title { color: white; font-size: 14px; font-weight: 700; }
+
+  /* CONTENT SCROLL */
+  .content {
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+  .content::-webkit-scrollbar { display: none; }
+
+  /* BOTTOM NAV */
+  .bottom-nav {
+    background: white;
+    border-top: 1px solid var(--border);
+    display: flex;
+    padding: 6px 0 10px;
+    flex-shrink: 0;
+  }
+  .tab {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    cursor: pointer;
+    background: none;
+    border: none;
+    padding: 4px 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .tab .t-icon {
+    font-size: 18px;
+    line-height: 1;
+  }
+  .tab .t-label {
+    font-size: 9px;
+    font-weight: 600;
+    color: var(--muted);
+    letter-spacing: 0.3px;
+  }
+  .tab.active .t-label { color: var(--blue); }
+  .tab.active .t-icon { filter: none; }
+  .tab-indicator {
+    width: 4px; height: 4px;
+    border-radius: 50%;
+    background: transparent;
+  }
+  .tab.active .tab-indicator { background: var(--blue); }
+
+  /* CARDS */
+  .card {
+    background: white;
+    border-radius: 16px;
+    border: 1px solid var(--border);
+    padding: 14px;
+    margin: 0 14px 12px;
+  }
+  .card-sm { padding: 10px 12px; border-radius: 12px; margin: 0 14px 8px; }
+
+  /* SECTION TITLE */
+  .sec-title {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    padding: 10px 14px 4px;
+  }
+
+  /* BUTTONS */
+  .btn-primary {
+    background: var(--blue);
+    color: white;
+    border: none;
+    border-radius: 14px;
+    padding: 14px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    width: 100%;
+    text-align: center;
+    font-family: 'DM Sans', sans-serif;
+    transition: transform 0.1s, opacity 0.1s;
+  }
+  .btn-primary:active { transform: scale(0.98); opacity: 0.85; }
+
+  .btn-outline {
+    background: transparent;
+    color: white;
+    border: 2px solid rgba(255,255,255,0.3);
+    border-radius: 14px;
+    padding: 12px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    width: 100%;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .btn-red {
+    background: var(--red);
+    color: white;
+    border: none;
+    border-radius: 14px;
+    padding: 14px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    width: 100%;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  /* PROGRESS BAR */
+  .prog-bar {
+    height: 7px;
+    background: var(--light);
+    border-radius: 4px;
+    overflow: hidden;
+    margin-top: 6px;
+  }
+  .prog-fill {
+    height: 100%;
+    border-radius: 4px;
+    background: var(--blue);
+    transition: width 0.6s ease;
+  }
+
+  /* PILL */
+  .pill {
+    display: inline-block;
+    background: var(--light);
+    color: var(--blue);
+    font-size: 9px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 20px;
+    margin-top: 6px;
+  }
+  .pill.red { background: #FCE8EA; color: var(--red); }
+  .pill.green { background: #E8F8EE; color: var(--green); }
+  .pill.amber { background: #FDF3E3; color: var(--amber); }
+
+  /* TOGGLE */
+  .toggle-wrap { display: flex; align-items: center; justify-content: space-between; }
+  .toggle {
+    width: 36px; height: 20px;
+    border-radius: 10px;
+    background: var(--border);
+    position: relative;
+    cursor: pointer;
+    transition: background 0.2s;
+    flex-shrink: 0;
+  }
+  .toggle.on { background: var(--blue); }
+  .toggle::after {
+    content: '';
+    position: absolute;
+    width: 16px; height: 16px;
+    background: white;
+    border-radius: 50%;
+    top: 2px; left: 2px;
+    transition: left 0.2s;
+  }
+  .toggle.on::after { left: 18px; }
+
+  /* INPUT */
+  .inp {
+    width: 100%;
+    background: var(--bg);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 11px 14px;
+    font-size: 13px;
+    font-family: 'DM Sans', sans-serif;
+    color: var(--text);
+    outline: none;
+    margin-top: 4px;
+  }
+  .inp:focus { border-color: var(--blue); }
+  .inp-label { font-size: 11px; font-weight: 700; color: var(--grey); margin-top: 10px; }
+
+  /* MOOD */
+  .mood-row { display: flex; justify-content: space-around; padding: 8px 14px 0; }
+  .mood-btn {
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    cursor: pointer; background: none; border: none; border-radius: 12px;
+    padding: 8px 6px; transition: background 0.2s;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .mood-btn:hover { background: var(--light); }
+  .mood-btn.sel { background: var(--light); border: 2px solid var(--blue); }
+  .mood-btn .m-em { font-size: 26px; }
+  .mood-btn .m-lb { font-size: 9px; font-weight: 600; color: var(--muted); }
+  .mood-btn.sel .m-lb { color: var(--blue); }
+
+  /* CHAT */
+  .chat-wrap { padding: 8px 14px; display: flex; flex-direction: column; gap: 8px; }
+  .bubble {
+    max-width: 82%;
+    border-radius: 16px;
+    padding: 10px 12px;
+    font-size: 12px;
+    line-height: 1.5;
+  }
+  .bubble.bot {
+    background: white;
+    border: 1px solid var(--border);
+    align-self: flex-start;
+  }
+  .bubble.user {
+    background: var(--blue);
+    color: white;
+    align-self: flex-end;
+    border-radius: 16px 16px 4px 16px;
+  }
+  .bubble .b-name { font-size: 9px; font-weight: 700; color: var(--blue); margin-bottom: 3px; }
+  .chat-input-wrap {
+    background: white;
+    border-top: 1px solid var(--border);
+    padding: 8px 14px;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-shrink: 0;
+  }
+  .chat-inp {
+    flex: 1;
+    background: var(--bg);
+    border: 1.5px solid var(--border);
+    border-radius: 22px;
+    padding: 8px 14px;
+    font-size: 12px;
+    outline: none;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .chat-send {
+    width: 36px; height: 36px;
+    background: var(--red);
+    border-radius: 50%;
+    border: none;
+    cursor: pointer;
+    font-size: 16px;
+    display: flex; align-items: center; justify-content: center;
+    color: white;
+    flex-shrink: 0;
+  }
+
+  /* GOAL ITEM */
+  .goal-card {
+    background: white;
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--blue);
+    border-radius: 14px;
+    padding: 12px 14px;
+    margin: 0 14px 10px;
+    cursor: pointer;
+    transition: transform 0.15s;
+  }
+  .goal-card:active { transform: scale(0.98); }
+  .goal-card.wb { border-left-color: var(--red); }
+  .goal-card.done { border-left-color: var(--green); opacity: 0.65; }
+  .goal-title { font-size: 12px; font-weight: 700; color: var(--text); }
+  .goal-meta { font-size: 10px; color: var(--muted); margin-top: 3px; }
+  .goal-cat { font-size: 9px; font-weight: 700; color: var(--blue); margin-top: 6px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .goal-cat.wb { color: var(--red); }
+
+  /* MODULE ITEM */
+  .module-card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px 14px;
+    margin: 0 14px 10px;
+    cursor: pointer;
+    transition: transform 0.15s;
+  }
+  .module-card:active { transform: scale(0.97); }
+  .m-row { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 4px; }
+  .m-name { font-size: 12px; font-weight: 700; color: var(--blue); flex: 1; }
+  .m-pct { font-size: 13px; font-weight: 800; color: var(--red); }
+
+  /* WELLBEING CARD */
+  .wb-hero {
+    margin: 8px 14px 12px;
+    background: linear-gradient(140deg, var(--blue) 0%, #0059A0 100%);
+    border-radius: 20px;
+    padding: 16px;
+    color: white;
+    cursor: pointer;
+  }
+  .wb-score-big { font-family: 'DM Serif Display', serif; font-size: 48px; line-height: 1; }
+  .wb-row-inner { display: flex; justify-content: space-between; align-items: flex-end; }
+
+  /* NOTIF BANNER */
+  .notif-banner {
+    background: var(--blue);
+    margin: 0 14px 10px;
+    border-radius: 14px;
+    padding: 10px 14px;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    cursor: pointer;
+  }
+  .notif-banner-close {
+    background: none;
+    border: none;
+    color: rgba(255,255,255,0.5);
+    font-size: 16px;
+    cursor: pointer;
+    padding: 0;
+    flex-shrink: 0;
+    margin-left: auto;
+  }
+
+  /* SETTINGS ROW */
+  .setting {
+    background: white;
+    border-bottom: 1px solid var(--border);
+    padding: 14px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .setting .s-right { color: var(--muted); font-size: 18px; }
+
+  /* PROFILE HERO */
+  .profile-hero {
+    background: linear-gradient(145deg, var(--blue) 0%, #001F3F 100%);
+    padding: 24px 20px 28px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+  .big-avatar {
+    width: 72px; height: 72px;
+    border-radius: 50%;
+    background: var(--red);
+    display: flex; align-items: center; justify-content: center;
+    color: white;
+    font-weight: 700;
+    font-size: 26px;
+    border: 3px solid rgba(255,255,255,0.3);
+    margin-bottom: 6px;
+  }
+
+  /* GRADE BOXES */
+  .grade-boxes { display: flex; gap: 8px; padding: 0 14px; margin-bottom: 12px; }
+  .g-box {
+    flex: 1;
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 10px;
+    text-align: center;
+  }
+  .g-num { font-family: 'DM Serif Display', serif; font-size: 26px; color: var(--blue); }
+
+  /* TOAST */
+  .toast {
+    position: fixed;
+    bottom: 820px;
+    left: 50%;
+    transform: translateX(-50%) translateY(0);
+    background: #1A1A2E;
+    color: white;
+    padding: 10px 20px;
+    border-radius: 30px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+    z-index: 9999;
+    opacity: 0;
+    transition: opacity 0.3s;
+    pointer-events: none;
+  }
+  .toast.show { opacity: 1; }
+
+  /* FORM TAGS */
+  .tag-wrap { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+  .tag-opt {
+    background: var(--light);
+    color: var(--blue);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 6px 14px;
+    border-radius: 20px;
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: all 0.15s;
+  }
+  .tag-opt.sel { border-color: var(--blue); background: #D0E4F5; }
+  .tag-opt.red { background: #FCE8EA; color: var(--red); }
+  .tag-opt.red.sel { border-color: var(--red); }
+
+  /* ANON badge */
+  .anon-badge {
+    background: var(--red);
+    color: white;
+    font-size: 9px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 20px;
+    display: inline-block;
+    margin-bottom: 8px;
+    letter-spacing: 0.5px;
+  }
+
+  /* SEPARATOR */
+  .sep { height: 1px; background: var(--border); margin: 6px 14px; }
+
+  /* SPLASH */
+  #screen-splash {
+    background: linear-gradient(160deg, var(--blue) 0%, #001426 100%);
+  }
+  .splash-inner {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    padding: 40px 30px;
+  }
+  .splash-logo {
+    font-family: 'DM Serif Display', serif;
+    font-size: 60px;
+    color: white;
+    letter-spacing: -2px;
+  }
+  .splash-logo em { color: var(--red); font-style: normal; }
+
+  /* QUICK ACTIONS */
+  .qa-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 0 14px 12px; }
+  .qa-card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 14px;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .qa-card:active { transform: scale(0.95); }
+  .qa-card:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+  .qa-icon { font-size: 24px; }
+  .qa-label { font-size: 12px; font-weight: 700; color: var(--blue); }
+  .qa-sub { font-size: 10px; color: var(--muted); }
+
+  /* crisis banner */
+  .crisis-wrap {
+    background: #FFF8E1;
+    border: 1px solid #FFE082;
+    border-radius: 12px;
+    padding: 10px 12px;
+    margin: 0 14px 10px;
+  }
+  .crisis-title { font-size: 10px; font-weight: 700; color: var(--amber); }
+  .crisis-text { font-size: 10px; color: var(--grey); margin-top: 3px; line-height: 1.5; }
+
+  /* NOTIFICATION ITEMS */
+  .notif-item {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px 14px;
+    margin: 0 14px 8px;
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+  .n-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--red); flex-shrink: 0; margin-top: 3px; }
+  .n-text { font-size: 11px; color: var(--text); line-height: 1.5; flex: 1; }
+  .n-time { font-size: 9px; color: var(--muted); margin-top: 3px; }
+
+  /* module detail screen */
+  .grade-hero {
+    margin: 10px 14px 12px;
+    background: linear-gradient(140deg, var(--blue), #0059A0);
+    border-radius: 20px;
+    padding: 16px;
+    color: white;
+  }
+  .gh-num { font-family: 'DM Serif Display', serif; font-size: 52px; line-height: 1; }
+
+  /* success screen */
+  #screen-success {
+    background: linear-gradient(160deg, var(--green) 0%, #1a7a42 100%);
+  }
+  .success-inner {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    padding: 30px;
+    text-align: center;
+  }
+
+  /* mood logged */
+  #screen-moodlogged {
+    background: linear-gradient(160deg, #003D6B, #001426);
+  }
+</style>
+</head>
+<body>
+
+<div class="proto-header">
+  <h1>Thri<span>ve</span> — Interactive Prototype</h1>
+  <p>Mobile App Development · Assignment 2 · Student ID: 00720034</p>
+</div>
+
+<!-- PHONE -->
+<div class="phone">
+
+  <!-- =================== SPLASH =================== -->
+  <div class="screen active" id="screen-splash">
+    <div style="height:32px"></div>
+    <div class="splash-inner">
+      <div style="font-size:11px;color:rgba(255,255,255,0.4);letter-spacing:1.5px;text-transform:uppercase">University of Salford</div>
+      <div class="splash-logo">Thri<em>ve</em></div>
+      <div style="width:40px;height:3px;background:var(--red);border-radius:2px"></div>
+      <div style="font-size:13px;color:rgba(255,255,255,0.55);text-align:center;line-height:1.6">Your holistic student<br>success companion</div>
+      <div style="margin-top:20px;width:100%;display:flex;flex-direction:column;gap:10px">
+        <button class="btn-red" onclick="go('login')">Get Started →</button>
+        <button class="btn-outline" onclick="go('login')">Log In</button>
+      </div>
+      <div style="font-size:9px;color:rgba(255,255,255,0.25);margin-top:auto;letter-spacing:0.5px">🔒 GDPR Compliant · Secured by University IT</div>
+    </div>
+  </div>
+
+  <!-- =================== LOGIN =================== -->
+  <div class="screen" id="screen-login">
+    <div style="background:white;flex:1;display:flex;flex-direction:column;padding:24px 20px 20px">
+      <div style="height:28px"></div>
+      <div style="font-family:'DM Serif Display',serif;font-size:34px;color:var(--blue);text-align:center;margin-top:16px">
+        Thri<span style="color:var(--red)">ve</span>
+      </div>
+      <div style="font-size:11px;color:var(--muted);text-align:center;margin-top:4px;margin-bottom:20px">Sign in with your Salford account</div>
+
+      <button onclick="go('home')" style="background:var(--light);border:1.5px solid var(--border);border-radius:14px;padding:13px;font-size:13px;font-weight:700;cursor:pointer;color:var(--blue);font-family:'DM Sans',sans-serif;margin-bottom:16px">🎓 &nbsp;Sign in with University SSO</button>
+
+      <div style="text-align:center;font-size:10px;color:var(--muted);margin-bottom:16px">— or —</div>
+
+      <div class="inp-label">Student Email</div>
+      <input class="inp" type="email" placeholder="ab12345@student.salford.ac.uk" id="login-email">
+
+      <div class="inp-label">Password</div>
+      <input class="inp" type="password" placeholder="••••••••" id="login-pw">
+
+      <button class="btn-primary" style="margin-top:16px" onclick="handleLogin()">Log In →</button>
+
+      <div style="font-size:9px;color:var(--muted);text-align:center;margin-top:12px;line-height:1.6">
+        🔒 Protected by Microsoft Authenticator<br>Your data is handled in line with the<br>University of Salford GDPR policy
+      </div>
+    </div>
+  </div>
+
+  <!-- =================== HOME =================== -->
+  <div class="screen" id="screen-home">
+    <div class="status white" style="background:var(--blue)"><span>9:41</span><span>●●● 100%</span></div>
+    <div class="nav-head">
+      <div class="nav-logo">Thri<em>ve</em></div>
+      <button class="nav-bell" onclick="go('notifications')">🔔</button>
+    </div>
+    <div class="content">
+      <!-- Greeting -->
+      <div style="padding:12px 14px 6px;display:flex;justify-content:space-between;align-items:center">
+        <div>
+          <div style="font-size:11px;color:var(--muted)">Good morning 👋</div>
+          <div style="font-size:17px;font-weight:700;color:var(--blue)">Hi, Alex</div>
+        </div>
+        <div style="width:40px;height:40px;background:var(--red);border-radius:50%;display:flex;align-items:center;justify-content:center;color:white;font-weight:700;font-size:15px;cursor:pointer" onclick="go('profile')">AS</div>
+      </div>
+
+      <!-- Wellbeing card -->
+      <div class="wb-hero" onclick="go('wellbeing')">
+        <div style="font-size:10px;opacity:0.7;margin-bottom:4px;letter-spacing:0.5px;text-transform:uppercase">Today's Wellbeing Score</div>
+        <div class="wb-row-inner">
+          <div>
+            <div class="wb-score-big">72</div>
+            <div style="font-size:10px;opacity:0.65">Feeling Good · ↑ +5 from yesterday</div>
+          </div>
+          <div style="font-size:42px">😊</div>
+        </div>
+        <div style="height:4px;background:rgba(255,255,255,0.2);border-radius:2px;margin-top:12px">
+          <div style="height:100%;width:72%;background:white;border-radius:2px"></div>
+        </div>
+        <div style="font-size:9px;opacity:0.55;margin-top:5px">Tap to check in now →</div>
+      </div>
+
+      <!-- Deadline banner -->
+      <div class="notif-banner" id="home-banner" onclick="go('notifications')">
+        <span style="font-size:16px">📚</span>
+        <div style="font-size:11px;color:white;line-height:1.4;flex:1"><strong>Deadline:</strong> Mobile App Dev due in 3 days</div>
+        <button class="notif-banner-close" onclick="dismissBanner(event)">✕</button>
+      </div>
+
+      <div class="sec-title">Quick Actions</div>
+      <div class="qa-grid">
+        <div class="qa-card" onclick="go('progress')">
+          <div class="qa-icon">📊</div>
+          <div class="qa-label">Progress</div>
+          <div class="qa-sub">View grades & modules</div>
+        </div>
+        <div class="qa-card" onclick="go('wellbeing')">
+          <div class="qa-icon">💬</div>
+          <div class="qa-label">Wellbeing</div>
+          <div class="qa-sub">Chat support hub</div>
+        </div>
+        <div class="qa-card" onclick="go('goals')">
+          <div class="qa-icon">🎯</div>
+          <div class="qa-label">My Goals</div>
+          <div class="qa-sub">3 active goals</div>
+        </div>
+        <div class="qa-card" onclick="showToast('Timetable: 2 sessions today — 10am & 2pm')">
+          <div class="qa-icon">🗓️</div>
+          <div class="qa-label">Timetable</div>
+          <div class="qa-sub">2 sessions today</div>
+        </div>
+      </div>
+
+      <div class="sec-title">This Week's Goals</div>
+      <div class="card" style="margin-bottom:16px">
+        <div style="font-size:12px;font-weight:700;margin-bottom:8px;color:var(--text)">Submit Assignment 2</div>
+        <div class="prog-bar"><div class="prog-fill" style="width:70%;background:var(--amber)"></div></div>
+        <div style="display:flex;justify-content:space-between;margin-top:5px">
+          <div style="font-size:9px;color:var(--muted)">Due 28 Apr</div>
+          <div style="font-size:9px;font-weight:700;color:var(--amber)">70%</div>
+        </div>
+      </div>
+    </div>
+    <div class="bottom-nav">
+      <button class="tab active" onclick="go('home')"><div class="t-icon">🏠</div><div class="tab-indicator"></div><div class="t-label">Home</div></button>
+      <button class="tab" onclick="go('progress')"><div class="t-icon">📊</div><div class="tab-indicator"></div><div class="t-label">Progress</div></button>
+      <button class="tab" onclick="go('wellbeing')"><div class="t-icon">💚</div><div class="tab-indicator"></div><div class="t-label">Wellbeing</div></button>
+      <button class="tab" onclick="go('goals')"><div class="t-icon">🎯</div><div class="tab-indicator"></div><div class="t-label">Goals</div></button>
+      <button class="tab" onclick="go('profile')"><div class="t-icon">👤</div><div class="tab-indicator"></div><div class="t-label">Profile</div></button>
+    </div>
+  </div>
+
+  <!-- =================== PROGRESS =================== -->
+  <div class="screen" id="screen-progress">
+    <div class="status white" style="background:var(--blue)"><span>9:41</span><span>●●● 100%</span></div>
+    <div class="nav-head">
+      <div class="nav-logo">📊 Progress</div>
+    </div>
+    <div class="content">
+      <div style="padding:10px 0 0">
+        <div class="grade-boxes">
+          <div class="g-box">
+            <div class="g-num">68</div>
+            <div style="font-size:8px;color:var(--muted);margin-top:2px">Overall Avg</div>
+          </div>
+          <div class="g-box">
+            <div class="g-num" style="color:var(--red)">3</div>
+            <div style="font-size:8px;color:var(--muted);margin-top:2px">Modules</div>
+          </div>
+          <div class="g-box">
+            <div class="g-num" style="color:var(--green)">5</div>
+            <div style="font-size:8px;color:var(--muted);margin-top:2px">Submitted</div>
+          </div>
+        </div>
+
+        <div class="sec-title">My Modules</div>
+
+        <div class="module-card" onclick="go('module-detail')">
+          <div class="m-row">
+            <div class="m-name">Mobile App Development</div>
+            <div class="m-pct">62%</div>
+          </div>
+          <div style="font-size:10px;color:var(--muted);margin-bottom:6px">Level 5 · 2 assignments · Due 28 Apr</div>
+          <div class="prog-bar"><div class="prog-fill" style="width:62%"></div></div>
+          <div class="pill">Assignment 1: 62% ✓</div>
+        </div>
+
+        <div class="module-card" onclick="showToast('Project Management — 74% — On Track ✓')">
+          <div class="m-row">
+            <div class="m-name">Project Management</div>
+            <div class="m-pct" style="color:var(--green)">74%</div>
+          </div>
+          <div style="font-size:10px;color:var(--muted);margin-bottom:6px">Level 5 · 1 assignment · Submitted</div>
+          <div class="prog-bar"><div class="prog-fill" style="width:74%;background:var(--green)"></div></div>
+          <div class="pill green">On Track ✓</div>
+        </div>
+
+        <div class="module-card" onclick="showToast('AI in Business — Group project in progress. 55% current grade.')">
+          <div class="m-row">
+            <div class="m-name">AI in Business</div>
+            <div class="m-pct" style="color:var(--amber)">55%</div>
+          </div>
+          <div style="font-size:10px;color:var(--muted);margin-bottom:6px">Level 5 · Group project · In progress</div>
+          <div class="prog-bar"><div class="prog-fill" style="width:55%;background:var(--amber)"></div></div>
+          <div class="pill amber">Needs Attention ⚠</div>
+        </div>
+      </div>
+    </div>
+    <div class="bottom-nav">
+      <button class="tab" onclick="go('home')"><div class="t-icon">🏠</div><div class="tab-indicator"></div><div class="t-label">Home</div></button>
+      <button class="tab active" onclick="go('progress')"><div class="t-icon">📊</div><div class="tab-indicator"></div><div class="t-label">Progress</div></button>
+      <button class="tab" onclick="go('wellbeing')"><div class="t-icon">💚</div><div class="tab-indicator"></div><div class="t-label">Wellbeing</div></button>
+      <button class="tab" onclick="go('goals')"><div class="t-icon">🎯</div><div class="tab-indicator"></div><div class="t-label">Goals</div></button>
+      <button class="tab" onclick="go('profile')"><div class="t-icon">👤</div><div class="tab-indicator"></div><div class="t-label">Profile</div></button>
+    </div>
+  </div>
+
+  <!-- =================== MODULE DETAIL =================== -->
+  <div class="screen" id="screen-module-detail">
+    <div class="status white" style="background:var(--blue)"><span>9:41</span><span>●●● 100%</span></div>
+    <div class="nav-head">
+      <button class="back-btn" onclick="go('progress')">‹</button>
+      <div class="nav-title">Mobile App Development</div>
+    </div>
+    <div class="content">
+      <div class="grade-hero">
+        <div style="font-size:10px;opacity:0.65;margin-bottom:4px;text-transform:uppercase;letter-spacing:0.5px">Current Grade</div>
+        <div class="gh-num">62<span style="font-size:22px">%</span></div>
+        <div style="font-size:11px;opacity:0.7;margin-top:2px">Merit Range · Level 5</div>
+        <div style="height:4px;background:rgba(255,255,255,0.2);border-radius:2px;margin-top:12px">
+          <div style="height:100%;width:62%;background:white;border-radius:2px"></div>
+        </div>
+      </div>
+
+      <div class="sec-title">Assignments</div>
+
+      <div class="card card-sm" style="margin-bottom:10px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+          <div style="font-size:12px;font-weight:700">Assignment 1 — App Plan Report</div>
+          <div style="font-size:12px;font-weight:800;color:var(--green)">62%</div>
+        </div>
+        <div style="font-size:9px;color:var(--muted);margin-bottom:8px">Submitted · Marked · Weight: 45%</div>
+        <div style="font-size:10px;background:var(--bg);border-radius:10px;padding:8px;color:var(--grey);line-height:1.5">
+          💬 <em>"Good concept, strong justification of app idea. Consider improving academic referencing quality."</em>
+        </div>
+      </div>
+
+      <div class="card card-sm">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+          <div style="font-size:12px;font-weight:700">Assignment 2 — Digital Portfolio</div>
+          <div class="pill amber" style="margin:0">In Progress</div>
+        </div>
+        <div style="font-size:9px;color:var(--muted);margin-bottom:6px">Due: 28 Apr 2026 · Weight: 55%</div>
+        <div class="prog-bar"><div class="prog-fill" style="width:70%;background:var(--amber)"></div></div>
+        <div style="font-size:9px;color:var(--muted);margin-top:4px">70% complete — wireframe ✓, prototype ✓, slides in progress</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =================== WELLBEING =================== -->
+  <div class="screen" id="screen-wellbeing">
+    <div class="status white" style="background:var(--red)"><span>9:41</span><span>●●● 100%</span></div>
+    <div style="background:var(--red);padding:12px 16px 14px;flex-shrink:0">
+      <div style="font-size:18px;font-weight:700;color:white">💚 Wellbeing Hub</div>
+      <div style="font-size:11px;color:rgba(255,255,255,0.7);margin-top:2px">You're not alone — support is here</div>
+    </div>
+    <div class="content">
+      <div style="padding:12px 14px 6px;font-size:12px;font-weight:700;color:var(--grey)">How are you feeling today?</div>
+      <div class="mood-row" id="mood-row">
+        <button class="mood-btn" onclick="selectMood(this,'Great')"><div class="m-em">😁</div><div class="m-lb">Great</div></button>
+        <button class="mood-btn sel" onclick="selectMood(this,'Good')"><div class="m-em">😊</div><div class="m-lb">Good</div></button>
+        <button class="mood-btn" onclick="selectMood(this,'Okay')"><div class="m-em">😐</div><div class="m-lb">Okay</div></button>
+        <button class="mood-btn" onclick="selectMood(this,'Low')"><div class="m-em">😔</div><div class="m-lb">Low</div></button>
+        <button class="mood-btn" onclick="selectMood(this,'Anxious')"><div class="m-em">😰</div><div class="m-lb">Anxious</div></button>
+      </div>
+      <button onclick="go('moodlogged')" style="margin:8px 14px;background:var(--blue);color:white;border:none;border-radius:12px;padding:10px;width:calc(100% - 28px);font-size:12px;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif">Log Today's Mood →</button>
+
+      <div class="sep"></div>
+
+      <div style="padding:4px 14px">
+        <div class="anon-badge">🔒 Anonymous Support Chat</div>
+        <div style="font-size:10px;color:var(--muted);margin-bottom:8px">Connected to Salford mental health professionals. Your identity is protected.</div>
+      </div>
+
+      <div id="chat-messages" class="chat-wrap">
+        <div class="bubble bot"><div class="b-name">Support Team 💙</div>Hi! I'm here to support you today. How has your week been going?</div>
+        <div class="bubble user">Feeling a bit overwhelmed with deadlines lately</div>
+        <div class="bubble bot"><div class="b-name">Support Team 💙</div>That's really understandable. Deadline pressure is something many students experience. Would you like to talk about what's on your plate right now?</div>
+      </div>
+
+      <div class="crisis-wrap">
+        <div class="crisis-title">📞 Crisis Support Available</div>
+        <div class="crisis-text">If you need urgent support, Samaritans are available 24/7 on <strong>116 123</strong></div>
+      </div>
+    </div>
+    <div class="chat-input-wrap">
+      <input class="chat-inp" id="chat-input" placeholder="Type your message... (anonymous)" onkeydown="if(event.key==='Enter')sendChat()">
+      <button class="chat-send" onclick="sendChat()">→</button>
+    </div>
+    <div class="bottom-nav">
+      <button class="tab" onclick="go('home')"><div class="t-icon">🏠</div><div class="tab-indicator"></div><div class="t-label">Home</div></button>
+      <button class="tab" onclick="go('progress')"><div class="t-icon">📊</div><div class="tab-indicator"></div><div class="t-label">Progress</div></button>
+      <button class="tab active" onclick="go('wellbeing')"><div class="t-icon">💚</div><div class="tab-indicator"></div><div class="t-label">Wellbeing</div></button>
+      <button class="tab" onclick="go('goals')"><div class="t-icon">🎯</div><div class="tab-indicator"></div><div class="t-label">Goals</div></button>
+      <button class="tab" onclick="go('profile')"><div class="t-icon">👤</div><div class="tab-indicator"></div><div class="t-label">Profile</div></button>
+    </div>
+  </div>
+
+  <!-- =================== MOOD LOGGED =================== -->
+  <div class="screen" id="screen-moodlogged">
+    <div style="height:32px"></div>
+    <div class="splash-inner" style="gap:16px">
+      <div style="font-size:64px" id="logged-emoji">😊</div>
+      <div style="font-family:'DM Serif Display',serif;font-size:28px;color:white;text-align:center">Mood Logged!</div>
+      <div style="font-size:13px;color:rgba(255,255,255,0.6);text-align:center;line-height:1.7">Thank you for checking in, Alex.<br>Your wellbeing score has been updated.</div>
+      <div style="background:rgba(255,255,255,0.1);border-radius:16px;padding:14px 20px;text-align:center">
+        <div style="font-size:10px;color:rgba(255,255,255,0.55);margin-bottom:4px">Today's Score</div>
+        <div style="font-family:'DM Serif Display',serif;font-size:44px;color:white" id="mood-score">72</div>
+      </div>
+      <button class="btn-outline" onclick="go('wellbeing')" style="margin-top:20px">← Back to Wellbeing Hub</button>
+      <button onclick="go('home')" style="background:rgba(255,255,255,0.15);color:white;border:none;border-radius:14px;padding:12px;width:100%;font-size:13px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif">Go to Dashboard</button>
+    </div>
+  </div>
+
+  <!-- =================== GOALS =================== -->
+  <div class="screen" id="screen-goals">
+    <div class="status white" style="background:var(--blue)"><span>9:41</span><span>●●● 100%</span></div>
+    <div class="nav-head">
+      <div class="nav-logo">🎯 Goals</div>
+      <button onclick="go('add-goal')" style="margin-left:auto;background:var(--red);color:white;border:none;border-radius:20px;padding:6px 14px;font-size:11px;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif">+ Add Goal</button>
+    </div>
+    <div class="content">
+      <div class="sec-title" style="padding-top:10px">Active Goals (3)</div>
+
+      <div class="goal-card" onclick="showToast('Goal: Read 2 books — 1/2 complete')">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start">
+          <div class="goal-title" style="flex:1">Read 2 books off the reading list by 15 March</div>
+          <div style="width:18px;height:18px;border-radius:50%;border:2px solid var(--border);flex-shrink:0;margin-left:8px"></div>
+        </div>
+        <div class="goal-meta">📅 Due: 15 Mar 2026 · 1 of 2 complete</div>
+        <div class="prog-bar"><div class="prog-fill" style="width:50%;background:var(--amber)"></div></div>
+        <div class="goal-cat">📚 Academic</div>
+      </div>
+
+      <div class="goal-card wb" onclick="showToast('Gym goal: 1 of 2 sessions done this week!')">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start">
+          <div class="goal-title" style="flex:1">Attend the gym 2× this week</div>
+          <div style="width:18px;height:18px;border-radius:50%;border:2px solid var(--border);flex-shrink:0;margin-left:8px"></div>
+        </div>
+        <div class="goal-meta">📅 Weekly goal · 1 of 2 done</div>
+        <div class="prog-bar"><div class="prog-fill" style="width:50%;background:var(--red)"></div></div>
+        <div class="goal-cat wb">💪 Wellbeing</div>
+      </div>
+
+      <div class="goal-card" onclick="showToast('Assignment 2: 70% complete — due in 3 days!')">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start">
+          <div class="goal-title" style="flex:1">Submit Assignment 2 by 28 April</div>
+          <div style="width:18px;height:18px;border-radius:50%;border:2px solid var(--border);flex-shrink:0;margin-left:8px"></div>
+        </div>
+        <div class="goal-meta">📅 Due: 28 Apr 2026 · In progress</div>
+        <div class="prog-bar"><div class="prog-fill" style="width:70%"></div></div>
+        <div class="goal-cat">📚 Academic</div>
+      </div>
+
+      <div class="sec-title">Completed (2)</div>
+
+      <div class="goal-card done" onclick="showToast('✅ Completed: Attended all seminars this week!')">
+        <div class="goal-title">Attend all seminars this week</div>
+        <div class="goal-meta">✅ Completed 20 Apr 2026</div>
+        <div class="goal-cat">📚 Academic</div>
+      </div>
+
+      <div class="goal-card done wb" style="border-left-color:var(--green)" onclick="showToast('✅ Completed: Cooked healthy meal 3× this week!')">
+        <div class="goal-title">Cook a healthy meal 3× this week</div>
+        <div class="goal-meta">✅ Completed 19 Apr 2026</div>
+        <div class="goal-cat wb">💪 Wellbeing</div>
+      </div>
+    </div>
+    <div class="bottom-nav">
+      <button class="tab" onclick="go('home')"><div class="t-icon">🏠</div><div class="tab-indicator"></div><div class="t-label">Home</div></button>
+      <button class="tab" onclick="go('progress')"><div class="t-icon">📊</div><div class="tab-indicator"></div><div class="t-label">Progress</div></button>
+      <button class="tab" onclick="go('wellbeing')"><div class="t-icon">💚</div><div class="tab-indicator"></div><div class="t-label">Wellbeing</div></button>
+      <button class="tab active" onclick="go('goals')"><div class="t-icon">🎯</div><div class="tab-indicator"></div><div class="t-label">Goals</div></button>
+      <button class="tab" onclick="go('profile')"><div class="t-icon">👤</div><div class="tab-indicator"></div><div class="t-label">Profile</div></button>
+    </div>
+  </div>
+
+  <!-- =================== ADD GOAL =================== -->
+  <div class="screen" id="screen-add-goal">
+    <div class="status white" style="background:var(--blue)"><span>9:41</span><span>●●● 100%</span></div>
+    <div class="nav-head">
+      <button class="back-btn" onclick="go('goals')">‹</button>
+      <div class="nav-title">New Goal</div>
+    </div>
+    <div class="content">
+      <div style="padding:14px 14px 0">
+        <div class="inp-label">Goal Title</div>
+        <input class="inp" placeholder="e.g. Read 2 books this month" id="goal-title">
+
+        <div class="inp-label">Category</div>
+        <div class="tag-wrap">
+          <div class="tag-opt sel" id="cat-academic" onclick="selectCat('academic')">📚 Academic</div>
+          <div class="tag-opt red" id="cat-wellbeing" onclick="selectCat('wellbeing')">💪 Wellbeing</div>
+          <div class="tag-opt" id="cat-personal" onclick="selectCat('personal')">🌿 Personal</div>
+        </div>
+
+        <div class="inp-label">Deadline</div>
+        <input class="inp" type="date" id="goal-date" value="2026-04-28">
+
+        <div class="inp-label">Reminder Frequency</div>
+        <div class="tag-wrap">
+          <div class="tag-opt sel" id="rem-daily" onclick="selectRem('daily')">Daily</div>
+          <div class="tag-opt" id="rem-weekly" onclick="selectRem('weekly')">Weekly</div>
+          <div class="tag-opt" id="rem-none" onclick="selectRem('none')">None</div>
+        </div>
+
+        <div class="inp-label">Notes (optional)</div>
+        <input class="inp" placeholder="Any extra context..." id="goal-notes">
+
+        <button class="btn-primary" style="margin-top:16px" onclick="addGoal()">Set Goal →</button>
+
+        <div style="font-size:10px;color:var(--muted);text-align:center;margin-top:10px;margin-bottom:16px">You'll receive push notification reminders</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =================== GOAL SUCCESS =================== -->
+  <div class="screen" id="screen-success">
+    <div style="height:32px"></div>
+    <div class="success-inner">
+      <div style="font-size:72px">🎯</div>
+      <div style="font-family:'DM Serif Display',serif;font-size:30px;color:white">Goal Set!</div>
+      <div style="font-size:13px;color:rgba(255,255,255,0.65);line-height:1.7" id="success-text">Your goal has been saved.<br>We'll remind you every day.</div>
+      <button class="btn-outline" style="margin-top:20px" onclick="go('goals')">← View All Goals</button>
+      <button onclick="go('home')" style="background:rgba(255,255,255,0.15);color:white;border:none;border-radius:14px;padding:12px;width:100%;font-size:13px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;margin-top:8px">Go to Dashboard</button>
+    </div>
+  </div>
+
+  <!-- =================== NOTIFICATIONS =================== -->
+  <div class="screen" id="screen-notifications">
+    <div class="status white" style="background:var(--blue)"><span>9:41</span><span>●●● 100%</span></div>
+    <div class="nav-head">
+      <button class="back-btn" onclick="go('home')">‹</button>
+      <div class="nav-title">🔔 Notifications</div>
+    </div>
+    <div class="content">
+      <div class="sec-title" style="padding-top:10px">Today</div>
+
+      <div class="notif-item">
+        <div class="n-dot"></div>
+        <div style="flex:1">
+          <div class="n-text"><strong>Deadline:</strong> Assignment 2 due in 3 days — keep going!</div>
+          <div class="n-time">9:00 AM · Academic</div>
+        </div>
+      </div>
+
+      <div class="notif-item">
+        <div class="n-dot" style="background:var(--green)"></div>
+        <div style="flex:1">
+          <div class="n-text"><strong>Goal achieved! 🎉</strong> You attended all seminars this week</div>
+          <div class="n-time">8:30 AM · Goals</div>
+        </div>
+      </div>
+
+      <div class="notif-item">
+        <div class="n-dot" style="background:var(--red)"></div>
+        <div style="flex:1">
+          <div class="n-text"><strong>Wellbeing check-in:</strong> How are you feeling today?</div>
+          <div class="n-time">8:00 AM · Wellbeing</div>
+        </div>
+      </div>
+
+      <div class="sec-title">Yesterday</div>
+
+      <div class="notif-item" style="opacity:0.6">
+        <div class="n-dot" style="background:var(--muted)"></div>
+        <div style="flex:1">
+          <div class="n-text">New feedback available for Assignment 1 — tap to view</div>
+          <div class="n-time">Yesterday · 3:45 PM · Academic</div>
+        </div>
+      </div>
+
+      <div class="notif-item" style="opacity:0.6">
+        <div class="n-dot" style="background:var(--muted)"></div>
+        <div style="flex:1">
+          <div class="n-text">Gym reminder: 1 session remaining to hit your weekly target</div>
+          <div class="n-time">Yesterday · 7:00 PM · Wellbeing</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =================== PROFILE =================== -->
+  <div class="screen" id="screen-profile">
+    <div class="status white" style="background:var(--blue)"><span>9:41</span><span>●●● 100%</span></div>
+    <div class="content">
+      <div class="profile-hero">
+        <div class="big-avatar">AS</div>
+        <div style="font-size:16px;font-weight:700;color:white">Alex Student</div>
+        <div style="font-size:11px;color:rgba(255,255,255,0.55)">BSc AI & Business · Year 2</div>
+        <div style="font-size:10px;color:rgba(255,255,255,0.4)">00720034 · University of Salford</div>
+      </div>
+
+      <div class="setting toggle-wrap" onclick="toggleSetting(this)">
+        <span>🔔 Push Notifications</span>
+        <div class="toggle on"></div>
+      </div>
+      <div class="setting toggle-wrap" onclick="toggleSetting(this)">
+        <span>🎯 Goal Reminders</span>
+        <div class="toggle on"></div>
+      </div>
+      <div class="setting toggle-wrap" onclick="toggleSetting(this)">
+        <span>♿ Accessibility Mode</span>
+        <div class="toggle"></div>
+      </div>
+      <div class="setting toggle-wrap" onclick="toggleSetting(this)">
+        <span>🌑 Dark Mode</span>
+        <div class="toggle"></div>
+      </div>
+
+      <div class="sep" style="margin:8px 0"></div>
+
+      <div class="setting" onclick="showToast('Opening University Data & Privacy portal...')">
+        <span>📋 Data &amp; Privacy</span>
+        <span class="s-right">›</span>
+      </div>
+      <div class="setting" onclick="showToast('Redirecting to University IT Portal...')">
+        <span>🎓 University IT Portal</span>
+        <span class="s-right">›</span>
+      </div>
+      <div class="setting" onclick="showToast('Thank you for your feedback!')">
+        <span>💬 App Feedback</span>
+        <span class="s-right">›</span>
+      </div>
+      <div class="sep" style="margin:8px 0"></div>
+      <div class="setting" style="color:var(--red)" onclick="go('splash')">
+        <span>🚪 Log Out</span>
+      </div>
+    </div>
+    <div class="bottom-nav">
+      <button class="tab" onclick="go('home')"><div class="t-icon">🏠</div><div class="tab-indicator"></div><div class="t-label">Home</div></button>
+      <button class="tab" onclick="go('progress')"><div class="t-icon">📊</div><div class="tab-indicator"></div><div class="t-label">Progress</div></button>
+      <button class="tab" onclick="go('wellbeing')"><div class="t-icon">💚</div><div class="tab-indicator"></div><div class="t-label">Wellbeing</div></button>
+      <button class="tab" onclick="go('goals')"><div class="t-icon">🎯</div><div class="tab-indicator"></div><div class="t-label">Goals</div></button>
+      <button class="tab active" onclick="go('profile')"><div class="t-icon">👤</div><div class="tab-indicator"></div><div class="t-label">Profile</div></button>
+    </div>
+  </div>
+
+</div><!-- /phone -->
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<div style="margin-top:16px;text-align:center;font-size:11px;color:#3A4D70;max-width:360px;line-height:1.7">
+  <strong style="color:#5A6A80">Navigation guide:</strong><br>
+  Tap any card, button or nav icon to explore.<br>
+  Splash → Login → Dashboard → all features.
+</div>
+
+<script>
+  let currentScreen = 'splash';
+
+  function go(id) {
+    const current = document.getElementById('screen-' + currentScreen);
+    const next = document.getElementById('screen-' + id);
+    if (!next || id === currentScreen) return;
+
+    current.style.display = 'none';
+    current.classList.remove('active');
+
+    next.style.display = 'flex';
+    next.classList.add('active');
+    next.classList.add('slide-in');
+    setTimeout(() => next.classList.remove('slide-in'), 300);
+
+    currentScreen = id;
+  }
+
+  function handleLogin() {
+    const email = document.getElementById('login-email').value;
+    const pw = document.getElementById('login-pw').value;
+    if (email || pw) {
+      go('home');
+    } else {
+      go('home'); // demo: always login
+    }
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2800);
+  }
+
+  function dismissBanner(e) {
+    e.stopPropagation();
+    document.getElementById('home-banner').style.display = 'none';
+    showToast('Notification dismissed');
+  }
+
+  function selectMood(el, mood) {
+    document.querySelectorAll('.mood-btn').forEach(b => b.classList.remove('sel'));
+    el.classList.add('sel');
+    const scores = {Great:92, Good:72, Okay:55, Low:35, Anxious:28};
+    document.getElementById('mood-score').textContent = scores[mood] || 72;
+    const emojis = {Great:'😁', Good:'😊', Okay:'😐', Low:'😔', Anxious:'😰'};
+    document.getElementById('logged-emoji').textContent = emojis[mood] || '😊';
+  }
+
+  const chatResponses = [
+    "That makes a lot of sense. How long have you been feeling this way?",
+    "You're doing the right thing by reaching out. Is there anything specific that's adding to your stress?",
+    "Remember, it's okay to ask for help. Many students feel this way, especially around deadlines.",
+    "Have you tried any breathing exercises or taking short breaks? Sometimes stepping away helps clarity.",
+    "Would you like me to share some wellbeing resources or connect you with a counsellor?"
+  ];
+  let chatIdx = 0;
+
+  function sendChat() {
+    const inp = document.getElementById('chat-input');
+    const msg = inp.value.trim();
+    if (!msg) return;
+
+    const wrap = document.getElementById('chat-messages');
+    const userBubble = document.createElement('div');
+    userBubble.className = 'bubble user';
+    userBubble.textContent = msg;
+    wrap.appendChild(userBubble);
+    inp.value = '';
+    wrap.scrollTop = wrap.scrollHeight;
+
+    setTimeout(() => {
+      const botBubble = document.createElement('div');
+      botBubble.className = 'bubble bot';
+      botBubble.innerHTML = '<div class="b-name">Support Team 💙</div>' + chatResponses[chatIdx % chatResponses.length];
+      wrap.appendChild(botBubble);
+      chatIdx++;
+      wrap.scrollTop = wrap.scrollHeight;
+    }, 1000);
+  }
+
+  let selCat = 'academic', selRem = 'daily';
+
+  function selectCat(cat) {
+    selCat = cat;
+    ['academic','wellbeing','personal'].forEach(c => {
+      const el = document.getElementById('cat-' + c);
+      el.classList.remove('sel');
+    });
+    document.getElementById('cat-' + cat).classList.add('sel');
+  }
+
+  function selectRem(rem) {
+    selRem = rem;
+    ['daily','weekly','none'].forEach(r => document.getElementById('rem-' + r).classList.remove('sel'));
+    document.getElementById('rem-' + rem).classList.add('sel');
+  }
+
+  function addGoal() {
+    const title = document.getElementById('goal-title').value.trim();
+    if (!title) { showToast('Please enter a goal title'); return; }
+    const remText = {daily:'every day', weekly:'every week', none:'no reminders'}[selRem];
+    document.getElementById('success-text').innerHTML = `"${title}" has been saved.<br>We'll remind you ${remText}.`;
+    go('success');
+  }
+
+  function toggleSetting(row) {
+    const toggle = row.querySelector('.toggle');
+    toggle.classList.toggle('on');
+    const label = row.querySelector('span').textContent;
+    const state = toggle.classList.contains('on') ? 'enabled' : 'disabled';
+    showToast(`${label}: ${state}`);
+  }
+</script>
+</body>
+</html>
